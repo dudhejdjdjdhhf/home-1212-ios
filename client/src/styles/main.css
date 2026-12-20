@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background: #ffffff;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  width: 100%;
+  height: 100%;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (display-mode: standalone) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+    height: 100lvh;
+  }
+  body {
+    min-height: 100lvh;
+    height: 100lvh;
+  }
+}
+
+#app {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  background: #ffffff;
+}
