@@ -1,3 +1,10 @@
+import { Keyboard } from "@capacitor/keyboard";
+import { Capacitor } from "@capacitor/core";
+
+if (Capacitor.getPlatform() === "ios") {
+  Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => {});
+}
+
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';
