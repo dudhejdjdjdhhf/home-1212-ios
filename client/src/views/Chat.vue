@@ -468,7 +468,7 @@ onUnmounted(() => {
 
 async function initChat() {
   try {
-    const res = await fetch('/api/conversations');
+    const res = await fetch('http://47.116.61.48/api/conversations');
     const convs = await res.json();
     if (convs && convs.length > 0) {
       conversationId.value = convs[0].id;
@@ -484,7 +484,7 @@ async function initChat() {
 
 async function loadMessages(cid: string) {
   try {
-    const res = await fetch(`/api/conversations/${cid}/messages`);
+    const res = await fetch(`http://47.116.61.48/api/conversations/${cid}/messages`);
     messages.value = await res.json();
     scrollToBottom();
   } catch (err) {
@@ -494,7 +494,7 @@ async function loadMessages(cid: string) {
 
 async function createNewConversation() {
   try {
-    const res = await fetch('/api/conversations', {
+    const res = await fetch('http://47.116.61.48/api/conversations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: '新对话' })

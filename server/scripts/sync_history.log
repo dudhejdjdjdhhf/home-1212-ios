@@ -1,0 +1,50 @@
+[2026-12-20 16:04:24] === Aru Full History Sync Started ===
+[2026-12-20 16:04:24] Existing messages for this conversation: 60
+[2026-12-20 16:04:24] Reading from local state.json...
+[2026-12-20 16:04:24] Found 0 conversations in state.json
+[2026-12-20 16:04:24] Found 0 messages in state.json
+[2026-12-20 16:04:24] Found 847 turns in state.json
+[2026-12-20 16:04:24] State.json top-level keys: ['serverId', 'devices', 'packages', 'artifacts', 'jobs', 'plugins', 'pluginDrafts', 'agentDriverProbes', 'hostedCollaborators', 'nodeWorkspaces', 'conversationTurns', 'nodeSettings', 'jobPolicy', 'remotePushRegistrations', 'liveActivityRegistrations', 'wakeBridgeEndpoints', 'wakeBridgeEvents', 'backupSettings', 'pairing', 'mobileCollaboratorIdentities', 'providerProfiles']
+[2026-12-20 16:04:24]   key 'serverId': str
+[2026-12-20 16:04:24]   key 'devices': list of 1 items
+[2026-12-20 16:04:24]   key 'packages': list of 0 items
+[2026-12-20 16:04:24]   key 'artifacts': list of 0 items
+[2026-12-20 16:04:24]   key 'jobs': list of 0 items
+[2026-12-20 16:04:24]   key 'plugins': list of 0 items
+[2026-12-20 16:04:24]   key 'pluginDrafts': list of 0 items
+[2026-12-20 16:04:24]   key 'agentDriverProbes': list of 2 items
+[2026-12-20 16:04:24]   key 'hostedCollaborators': list of 0 items
+[2026-12-20 16:04:24]   key 'nodeWorkspaces': list of 0 items
+[2026-12-20 16:04:24]   key 'conversationTurns': list of 847 items
+[2026-12-20 16:04:24]   key 'nodeSettings': dict with 5 keys
+[2026-12-20 16:04:24]   key 'jobPolicy': dict with 3 keys
+[2026-12-20 16:04:24]   key 'remotePushRegistrations': list of 1 items
+[2026-12-20 16:04:24]   key 'liveActivityRegistrations': list of 1 items
+[2026-12-20 16:04:24]   key 'wakeBridgeEndpoints': list of 1 items
+[2026-12-20 16:04:24]   key 'wakeBridgeEvents': list of 185 items
+[2026-12-20 16:04:24]   key 'backupSettings': dict with 8 keys
+[2026-12-20 16:04:24]   key 'pairing': dict with 3 keys
+[2026-12-20 16:04:24]   key 'mobileCollaboratorIdentities': list of 0 items
+[2026-12-20 16:04:24]   key 'providerProfiles': list of 0 items
+[2026-12-20 16:04:24] Scanning /var/lib/aru-selfhost/data...
+[2026-12-20 16:04:24]   DIR: artifacts/ (0 items)
+[2026-12-20 16:04:24]   DIR: backup-snapshots/ (5 items)
+[2026-12-20 16:04:24]   DIR: collaborator-cognition/ (0 items)
+[2026-12-20 16:04:24]   DIR: collaborator-conversation-attachments/ (0 items)
+[2026-12-20 16:04:24]   DIR: collaborator-conversations/ (0 items)
+[2026-12-20 16:04:24]   DIR: collaborator-initiative/ (0 items)
+[2026-12-20 16:04:24]   DIR: collaborator-project-snapshots/ (0 items)
+[2026-12-20 16:04:24]   DIR: collaborator-projects/ (0 items)
+[2026-12-20 16:04:24]   DIR: collaborator-surface-releases/ (0 items)
+[2026-12-20 16:04:24]   DIR: collaborator-surfaces/ (0 items)
+[2026-12-20 16:04:24]   DIR: collaborator-workspaces/ (0 items)
+[2026-12-20 16:04:24]   DIR: conversation-turns/ (0 items)
+[2026-12-20 16:04:24]   DIR: mobile-collaborator-replicas/ (3 items)
+[2026-12-20 16:04:24]   DIR: packages/ (0 items)
+[2026-12-20 16:04:24]   DIR: plugin-data/ (0 items)
+[2026-12-20 16:04:24]   DIR: plugin-drafts/ (0 items)
+[2026-12-20 16:04:24]   DIR: plugin-packages/ (0 items)
+[2026-12-20 16:04:24]   FILE: qr.png (0.9 KB)
+[2026-12-20 16:04:24]   FILE: state.json (1126.3 KB)
+[2026-12-20 16:04:24]   FILE: state.json.bak (1126.3 KB)
+[2026-12-20 16:04:24] === Phase 1 Scan Complete ===

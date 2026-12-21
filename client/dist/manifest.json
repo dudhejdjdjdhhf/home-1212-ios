@@ -1,0 +1,17 @@
+{
+  "name": "1212 \u00b7 \u54e5\u54e5\u4e0e\u5c0f\u4e56",
+  "short_name": "1212",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/default-bg.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
