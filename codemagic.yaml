@@ -29,21 +29,42 @@ workflows:
           set -x
           echo "PROJECT_DIR=$PROJECT_DIR"
           echo "CM_BUILD_DIR=$CM_BUILD_DIR"
-          pwd
+          echo "PWD=$(pwd)"
+
+          echo "--- Repository root ---"
           ls -la "$CM_BUILD_DIR"
+
+          echo "--- Project directory ---"
           ls -la "$CM_BUILD_DIR/$PROJECT_DIR"
-          find "$CM_BUILD_DIR" -maxdepth 3 -name package.json -print
-          find "$CM_BUILD_DIR" -maxdepth 3 -name package-lock.json -print
+
+          echo "--- package.json files ---"
+          find "$CM_BUILD_DIR" -maxdepth 4 -name package.json -print
+
+          echo "--- lockfiles ---"
+          find "$CM_BUILD_DIR" -maxdepth 4 \( -name package-lock.json -o -name npm-shrinkwrap.json -o -name pnpm-lock.yaml -o -name yarn.lock \) -print
+
+          echo "--- client/package.json ---"
+          if [ -f "$CM_BUILD_DIR/$PROJECT_DIR/package.json" ]; then
+            cat "$CM_BUILD_DIR/$PROJECT_DIR/package.json"
+          else
+            echo "client/package.json does not exist"
+          fi
 
       - name: Install dependencies
         script: |
           set -euo pipefail
-          cd "$PROJECT_DIR"
+          cd "$CM_BUILD_DIR/$PROJECT_DIR"
 
           echo "Node: $(node -v)"
           echo "npm: $(npm -v)"
           echo "Working directory: $(pwd)"
-          ls -la
+
+          if [ ! -f package.json ]; then
+            echo "ERROR: package.json not found in $(pwd)"
+            echo "Available files:"
+            ls -la
+            exit 1
+          fi
 
           if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
             echo "Found lockfile, running npm ci"
