@@ -23,6 +23,7 @@ workflows:
           mkdir -p build/Payload
           cp -r build/App.xcarchive/Products/Applications/App.app build/Payload/
           cd build
-          zip -r 1212-native.ipa Payload
+          zip -r -q 1212-native.ipa Payload
+          ls -lh 1212-native.ipa
     artifacts:
-      - client/ios/App/build/1212-native.ipa
+      - client/ios/App/build/*.ipa
