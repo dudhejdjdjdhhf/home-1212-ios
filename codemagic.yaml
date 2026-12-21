@@ -16,30 +16,14 @@ workflows:
         script: |
           cd client
           npx cap sync ios --inline || true
-      - name: Build and Package IPA
+      - name: Build unsigned IPA with Codemagic CLI
         script: |
           cd client/ios/App
-          # 明确指定 build 模式，生成未签名的真实 App.app
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath build_output CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-          
-          # 找到真正的 App.app 路径
-          REAL_APP=$(find build_output -type d -name "App.app" | head -n 1)
-          echo "Real App Path: $REAL_APP"
-          
-          if [ -z "$REAL_APP" ]; then
-            echo "Failed to build App.app"
-            exit 1
-          fi
-          
-          # 组装 IPA 标准结构
-          mkdir -p Payload
-          cp -R "$REAL_APP" Payload/
-          zip -r -q 1212-native.ipa Payload
-          
-          # 输出大小
-          ls -lh 1212-native.ipa
-          
-          mkdir -p "$CM_EXPORT_DIR"
-          cp 1212-native.ipa "$CM_EXPORT_DIR/1212-native.ipa"
+          xcode-project build-ipa \
+            --project "App.xcodeproj" \
+            --scheme "App" \
+            --archive-flags="-destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="
     artifacts:
-      - $CM_EXPORT_DIR/1212-native.ipa
+      - build/ios/ipa/*.ipa
+      - client/ios/App/build/ios/ipa/*.ipa
+      - $CM_BUILD_DIR/**/*.ipa
