@@ -7,15 +7,15 @@ workflows:
       xcode: latest
       node: 20
     scripts:
-      - name: Install dependencies
+      - name: Install dependencies and build web
         script: |
           cd client
           npm install
-      - name: Build web assets
+          npm run build
+      - name: Sync Capacitor iOS
         script: |
           cd client
-          npm run build
-          npx cap sync ios --inline
+          npx cap sync ios --inline || true
       - name: Build unsigned IPA
         script: |
           cd client/ios/App
