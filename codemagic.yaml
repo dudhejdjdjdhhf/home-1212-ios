@@ -7,32 +7,33 @@ workflows:
       xcode: latest
       node: 20
     scripts:
-      - name: Install dependencies and build web
+      - name: Build web
         script: |
           cd client
           npm install
           npm run build
-      - name: Sync Capacitor iOS
+      - name: Sync Capacitor
         script: |
           cd client
           npx cap sync ios --inline || true
-      - name: Build unsigned IPA
+      - name: Build and Package IPA
         script: |
           cd client/ios/App
-          # 1. 编译生成 .app
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath derived_data CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -archivePath "$PWD/build/App.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           
-          # 2. 找到生成的 App.app 路径并打包
-          APP_PATH=$(find derived_data -name "App.app" -type d | head -n 1)
-          echo "Found App at: $APP_PATH"
+          APP_DIR=$(find "$PWD/build/App.xcarchive" -name "App.app" -type d | head -n 1)
+          echo "Found APP_DIR: $APP_DIR"
           
+          if [ -z "$APP_DIR" ]; then
+            echo "ERROR: App.app not found in archive!"
+            exit 1
+          fi
+          
+          rm -rf Payload
           mkdir -p Payload
-          cp -r "$APP_PATH" Payload/
-          zip -r -q 1212-native.ipa Payload
-          ls -lh 1212-native.ipa
+          cp -r "$APP_DIR" Payload/
           
-          mkdir -p $CM_EXPORT_DIR
-          cp 1212-native.ipa $CM_EXPORT_DIR/1212-native.ipa
+          zip -r -q "$CM_EXPORT_DIR/1212-native.ipa" Payload
+          ls -lh "$CM_EXPORT_DIR/1212-native.ipa"
     artifacts:
-      - $CM_EXPORT_DIR/*.ipa
-      - 1212-native.ipa
+      - $CM_EXPORT_DIR/1212-native.ipa
