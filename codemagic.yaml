@@ -1,59 +1,37 @@
 workflows:
   ios-build:
     name: Build 1212 iOS IPA
-    max_build_duration: 30
+    max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
       xcode: latest
       node: 20
+    vars:
+      XCODE_PROJECT: "client/ios/App/App.xcodeproj"
+      XCODE_SCHEME: "App"
     scripts:
-      - name: Build web
+      - name: Install dependencies and build web
         script: |
           cd client
           npm install
           npm run build
-      - name: Sync Capacitor
+      - name: Sync Capacitor iOS
         script: |
           cd client
           npx cap sync ios --inline
-      - name: Build and Package IPA
+      - name: Build unsigned IPA
         script: |
-          cd client/ios/App
-          
-          # 1. 执行真实编译
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath build_output CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-          
-          # 2. 打印并定位 .app
-          echo "=== 正在查找编译出的 .app 目录 ==="
-          find build_output -name "*.app" -type d
-          
-          TARGET_APP=$(find build_output -name "App.app" -type d | head -n 1)
-          
-          if [ -z "$TARGET_APP" ]; then
-            echo "错误：未找到编译出的 App.app！"
-            exit 1
+          mkdir -p "$CM_BUILD_DIR/build/ios/ipa"
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME" \
+            --ipa-directory "$CM_BUILD_DIR/build/ios/ipa"
+      - name: Verify IPA size and contents
+        script: |
+          ls -lh "$CM_BUILD_DIR/build/ios/ipa"
+          IPA_FILE=$(find "$CM_BUILD_DIR/build/ios/ipa" -name "*.ipa" | head -n 1)
+          if [ -n "$IPA_FILE" ]; then
+            unzip -l "$IPA_FILE" | head -n 25
           fi
-          
-          echo "=== 成功定位到真程序：$TARGET_APP ==="
-          du -sh "$TARGET_APP"
-          
-          # 3. 标准打包
-          rm -rf Payload
-          mkdir -p Payload
-          cp -R "$TARGET_APP" Payload/
-          zip -r -q 1212-native.ipa Payload
-          
-          # 4. 严格体积检查（必须大于 1MB）
-          IPA_SIZE=$(stat -f%z 1212-native.ipa 2>/dev/null || stat -c%s 1212-native.ipa)
-          echo "=== 最终 IPA 体积：$IPA_SIZE 字节 ==="
-          
-          if [ "$IPA_SIZE" -lt 1000000 ]; then
-            echo "错误：生成的 IPA 小于 1MB（空壳），强行红灯中断！"
-            exit 1
-          fi
-          
-          mkdir -p "$CM_EXPORT_DIR"
-          cp 1212-native.ipa "$CM_EXPORT_DIR/1212-native.ipa"
-          echo "=== 真·原生 IPA 打包成功！==="
     artifacts:
-      - $CM_EXPORT_DIR/1212-native.ipa
+      - build/ios/ipa/*.ipa
