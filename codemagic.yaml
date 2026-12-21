@@ -19,14 +19,19 @@ workflows:
       - name: Build and Package IPA
         script: |
           cd client/ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -archivePath "$PWD/build/App.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" || true
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath build_derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           
+          APP_PATH=$(find build_derived -name "App.app" -type d | head -n 1)
+          echo "Found APP_PATH: $APP_PATH"
+          
+          rm -rf Payload
           mkdir -p Payload
-          # 拷贝 archive 里的 app
-          cp -r build/App.xcarchive/Products/Applications/*.app Payload/ 2>/dev/null || true
-          # 如果上面没找到，找 Release-iphoneos 里的 app
-          cp -r ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Release-iphoneos/*.app Payload/ 2>/dev/null || true
+          cp -r "$APP_PATH" Payload/
           
-          zip -r -q "$CM_EXPORT_DIR/1212-native.ipa" Payload
+          zip -r -q 1212-native.ipa Payload
+          ls -lh 1212-native.ipa
+          
+          mkdir -p "$CM_EXPORT_DIR"
+          cp 1212-native.ipa "$CM_EXPORT_DIR/1212-native.ipa"
     artifacts:
       - $CM_EXPORT_DIR/1212-native.ipa
