@@ -19,16 +19,24 @@ workflows:
       - name: Build and Package IPA
         script: |
           cd client/ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath build_derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          # 明确指定 build 模式，生成未签名的真实 App.app
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath build_output CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           
-          APP_PATH=$(find build_derived -name "App.app" -type d | head -n 1)
-          echo "Found APP_PATH: $APP_PATH"
+          # 找到真正的 App.app 路径
+          REAL_APP=$(find build_output -type d -name "App.app" | head -n 1)
+          echo "Real App Path: $REAL_APP"
           
-          rm -rf Payload
+          if [ -z "$REAL_APP" ]; then
+            echo "Failed to build App.app"
+            exit 1
+          fi
+          
+          # 组装 IPA 标准结构
           mkdir -p Payload
-          cp -r "$APP_PATH" Payload/
-          
+          cp -R "$REAL_APP" Payload/
           zip -r -q 1212-native.ipa Payload
+          
+          # 输出大小
           ls -lh 1212-native.ipa
           
           mkdir -p "$CM_EXPORT_DIR"
