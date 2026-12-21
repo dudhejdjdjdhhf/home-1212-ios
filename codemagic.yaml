@@ -25,5 +25,9 @@ workflows:
           cd build
           zip -r -q 1212-native.ipa Payload
           ls -lh 1212-native.ipa
+          pwd
+          mkdir -p /Users/builder/export
+          cp 1212-native.ipa /Users/builder/export/1212-native.ipa
     artifacts:
+      - /Users/builder/export/*.ipa
       - client/ios/App/build/*.ipa
