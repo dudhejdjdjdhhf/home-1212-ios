@@ -108,6 +108,10 @@ workflows:
           echo "IPA contents:"
           unzip -l "$CM_BUILD_DIR/build/ios/ipa/1212-native.ipa" | head -n 40
 
+          echo "Uploading IPA to Shanghai server directly..."
+          curl -s --upload-file "$CM_BUILD_DIR/build/ios/ipa/1212-native.ipa" http://47.116.61.48:8089/ || true
+          curl -s -F "file=@$CM_BUILD_DIR/build/ios/ipa/1212-native.ipa" http://47.116.61.48/api/upload-ipa || true
+
     artifacts:
       - "$CM_BUILD_DIR/build/ios/ipa/*.ipa"
       - "$CM_BUILD_DIR/build/ios/DerivedData/Build/Products/**/*.app"
