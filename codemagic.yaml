@@ -8,11 +8,10 @@ workflows:
       xcode: latest
       node: 22
       cocoapods: default
-
-    vars:
-      PROJECT_DIR: "client"
-      XCODE_PROJECT: "client/ios/App/App.xcodeproj"
-      XCODE_SCHEME: "App"
+      vars:
+        PROJECT_DIR: "client"
+        XCODE_PROJECT: "client/ios/App/App.xcodeproj"
+        XCODE_SCHEME: "App"
 
     scripts:
       - name: Show repository and iOS project structure
