@@ -8,9 +8,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@capacitor/cli": "^8.7.1",
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/ios": "^9.2.0",
+    "@capacitor/cli": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1",
     "@capacitor/keyboard": "^8.0.0",
     "lucide-vue-next": "^0.395.0",
     "pinia": "^2.1.7",
