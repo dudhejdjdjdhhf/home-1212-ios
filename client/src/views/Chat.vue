@@ -399,11 +399,39 @@ function updateViewport() {
 }
 
 onMounted(() => {
-  // 阻止整屏橡皮筋滚动老毛病
-  document.body.addEventListener('touchmove', (e) => {
+  // 彻底锁死 iOS 整页弹性晃动，同时保留消息区顺滑滚动
+  let touchStartY = 0;
+  document.body.addEventListener('touchstart', (e: TouchEvent) => {
+    if (e.touches.length > 0) {
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  document.body.addEventListener('touchmove', (e: TouchEvent) => {
     const target = e.target as HTMLElement;
-    if (!target.closest('.chat-messages') && !target.closest('.theme-modal-sheet') && !target.closest('.claude-editable')) {
+    const scrollContainer = target.closest('.chat-messages') as HTMLElement;
+    const modalSheet = target.closest('.theme-modal-sheet') as HTMLElement;
+
+    if (!scrollContainer && !modalSheet) {
       e.preventDefault();
+      return;
+    }
+
+    if (scrollContainer) {
+      const currentY = e.touches[0].clientY;
+      const isAtTop = scrollContainer.scrollTop <= 0;
+      const isAtBottom = scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 1;
+      const isScrollingDown = currentY > touchStartY;
+      const isScrollingUp = currentY < touchStartY;
+
+      if (scrollContainer.scrollHeight <= scrollContainer.clientHeight + 2) {
+        e.preventDefault();
+        return;
+      }
+
+      if ((isAtTop && isScrollingDown) || (isAtBottom && isScrollingUp)) {
+        e.preventDefault();
+      }
     }
   }, { passive: false });
   userAvatar.value = localStorage.getItem('1212_user_avatar') || '';
