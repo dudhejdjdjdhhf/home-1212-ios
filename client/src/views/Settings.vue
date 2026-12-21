@@ -65,7 +65,7 @@ const saved = ref(false);
 onMounted(async () => {
   const token = localStorage.getItem('token');
   try {
-    const res = await fetch('http://47.116.61.48/api/settings', {
+    const res = await fetch('/api/settings', {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (res.ok) {
@@ -82,7 +82,7 @@ async function saveSettings() {
   saved.value = false;
   const token = localStorage.getItem('token');
   try {
-    const res = await fetch('http://47.116.61.48/api/settings', {
+    const res = await fetch('/api/settings', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

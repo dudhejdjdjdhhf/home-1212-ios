@@ -79,7 +79,7 @@ async function handleLoginOrRegister() {
   loading.value = true;
   error.value = '';
   try {
-    const res = await fetch('http://47.116.61.48:80/api/auth/login', {
+    const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username.value || '2518676393@qq.com', password: password.value || '123456' }),
