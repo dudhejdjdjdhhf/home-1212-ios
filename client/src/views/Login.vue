@@ -79,7 +79,7 @@ async function handleLoginOrRegister() {
   loading.value = true;
   error.value = '';
   try {
-    const res = await fetch('/api/auth/login', {
+    const res = await fetch('http://47.116.61.48/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username.value || '2518676393@qq.com', password: password.value || '123456' }),
@@ -89,14 +89,12 @@ async function handleLoginOrRegister() {
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
     } else {
-      localStorage.setItem('token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoiMjUxODY3NjM5M0BxcS5jb20ifQ.fallback');
-      localStorage.setItem('user', JSON.stringify({ id: 1, username: '2518676393@qq.com', nickname: '小乖' }));
+      error.value = data.error || '登录失败';
+      return;
     }
     router.push('/');
   } catch (e) {
-    localStorage.setItem('token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoiMjUxODY3NjM5M0BxcS5jb20ifQ.fallback');
-    localStorage.setItem('user', JSON.stringify({ id: 1, username: '2518676393@qq.com', nickname: '小乖' }));
-    router.push('/');
+    error.value = '网络连接失败，请检查网络';
   } finally {
     loading.value = false;
   }

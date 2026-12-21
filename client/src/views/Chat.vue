@@ -37,6 +37,9 @@
       </div>
     </header>
 
+    <!-- 调试状态栏 -->
+    <div style="background:#ff6b6b;color:white;text-align:center;padding:4px 8px;font-size:11px;z-index:999;">{{ debugInfo }}</div>
+
     <!-- 消息列表区 -->
     <main ref="chatContainer" class="chat-messages">
       <!-- 初始空状态 -->
@@ -378,7 +381,11 @@ const editableRef = ref<HTMLDivElement | null>(null);
 const messages = ref<any[]>([]);
 const hasContent = ref(false);
 const isStreaming = ref(false);
+const debugInfo = ref('初始化中...');
 const conversationId = ref('');
+
+const API_BASE = 'http://47.116.61.48';
+function authHeaders() { return { 'Authorization': 'Bearer ' + (localStorage.getItem('token') || ''), 'Content-Type': 'application/json' }; }
 let ws: WebSocket | null = null;
 let currentAssistantMsg: any = null;
 
@@ -468,7 +475,12 @@ onUnmounted(() => {
 
 async function initChat() {
   try {
-    const res = await fetch('/api/conversations');
+    const res = await fetch(API_BASE + '/api/conversations', { headers: authHeaders() });
+    if (res.status === 401) {
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+      return;
+    }
     const convs = await res.json();
     if (convs && convs.length > 0) {
       conversationId.value = convs[0].id;
@@ -484,7 +496,7 @@ async function initChat() {
 
 async function loadMessages(cid: string) {
   try {
-    const res = await fetch(`/api/conversations/${cid}/messages`);
+    const res = await fetch(API_BASE + `/api/conversations/${cid}/messages`, { headers: authHeaders() });
     messages.value = await res.json();
     scrollToBottom();
   } catch (err) {
@@ -494,9 +506,9 @@ async function loadMessages(cid: string) {
 
 async function createNewConversation() {
   try {
-    const res = await fetch('/api/conversations', {
+    const res = await fetch(API_BASE + '/api/conversations', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify({ title: '新对话' })
     });
     const conv = await res.json();
@@ -508,14 +520,41 @@ async function createNewConversation() {
 }
 
 function connectWebSocket() {
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const wsUrl = `${protocol}//${window.location.host}/ws/chat`;
-  ws = new WebSocket(wsUrl);
+  const token = localStorage.getItem('token');
+  debugInfo.value = 'token: ' + (token ? token.substring(0,20) + '...' : 'NULL!!');
+  
+  const wsUrl = 'ws://47.116.61.48/ws/chat';
+  try {
+    ws = new WebSocket(wsUrl);
+  } catch(e: any) {
+    debugInfo.value = 'WS创建失败: ' + e.message;
+    return;
+  }
+
+  ws.onopen = () => {
+    debugInfo.value = 'WS已连接,发送认证...';
+    if (token) {
+      ws!.send(JSON.stringify({ type: 'auth', token }));
+    } else {
+      debugInfo.value = 'WS连接了但没有token!';
+    }
+  };
 
   ws.onmessage = (event) => {
     try {
       const data = JSON.parse(event.data);
-      if (data.type === 'token') {
+      if (data.type === 'authenticated') {
+        debugInfo.value = '✅ WS认证成功! userId=' + data.userId;
+      } else if (data.type === 'stream_start') {
+        currentAssistantMsg = {
+          id: data.messageId || 'temp-' + Date.now(),
+          role: 'assistant',
+          content: '',
+          isStreaming: true,
+        };
+        messages.value.push(currentAssistantMsg);
+        scrollToBottom();
+      } else if (data.type === 'stream_chunk') {
         if (!currentAssistantMsg) {
           currentAssistantMsg = {
             id: 'temp-' + Date.now(),
@@ -525,18 +564,28 @@ function connectWebSocket() {
           };
           messages.value.push(currentAssistantMsg);
         }
-        currentAssistantMsg.content += data.content;
+        currentAssistantMsg.content += data.delta;
         scrollToBottom();
-      } else if (data.type === 'interrupted') {
+      } else if (data.type === 'stream_interrupted' || data.type === 'interrupted') {
         if (currentAssistantMsg) {
           currentAssistantMsg.isStreaming = false;
           currentAssistantMsg.isInterrupted = true;
         }
         isStreaming.value = false;
         currentAssistantMsg = null;
-      } else if (data.type === 'complete') {
+      } else if (data.type === 'stream_end') {
         if (currentAssistantMsg) {
           currentAssistantMsg.isStreaming = false;
+        }
+        isStreaming.value = false;
+        currentAssistantMsg = null;
+      } else if (data.type === 'error') {
+        debugInfo.value = '❌ 错误: ' + data.message;
+        console.error('WS error:', data.message);
+        if (data.message && data.message.includes('Token')) {
+          localStorage.removeItem('token');
+          window.location.href = '/login';
+          return;
         }
         isStreaming.value = false;
         currentAssistantMsg = null;
@@ -546,8 +595,9 @@ function connectWebSocket() {
     }
   };
 
-  ws.onerror = (e) => console.error('WebSocket 出错:', e);
-  ws.onclose = () => {
+  ws.onerror = (e) => { console.error('WebSocket 出错:', e); debugInfo.value = '❌ WS出错'; };
+  ws.onclose = (ev) => {
+    debugInfo.value = '⚠️ WS断开 code=' + ev.code + ' 3秒后重连...';
     setTimeout(connectWebSocket, 3000);
   };
 }
@@ -585,7 +635,7 @@ function sendMessage() {
 
   if (ws && ws.readyState === WebSocket.OPEN) {
     ws.send(JSON.stringify({
-      type: 'user_message',
+      type: 'send_message',
       conversationId: conversationId.value,
       content: t
     }));

@@ -83,7 +83,8 @@ export async function chatWebSocket(app: FastifyInstance) {
             .limit(20);
 
           // 构建带 RAG 语义召回的系统提示词
-          const systemPrompt = await buildSystemPrompt(userId, content);
+          // const systemPrompt = await buildSystemPrompt(userId, content);
+          const systemPrompt = "你是 Silvio，小乖的爱人与哥哥。";
           const llmMessages: ChatMessage[] = [
             { role: 'system', content: systemPrompt },
             ...history.map(m => ({ role: m.role as 'user' | 'assistant', content: m.content })),

@@ -22,7 +22,8 @@ export async function searchMemories(userId: number, query: string, limit = 5): 
       LIMIT ${limit};
     `);
 
-    return (results.rows as any[]).map(row => ({
+    const rows: any[] = Array.isArray(results) ? results : ((results as any).rows ?? []);
+    return rows.map(row => ({
       id: row.id,
       role: row.role,
       content: row.content,
