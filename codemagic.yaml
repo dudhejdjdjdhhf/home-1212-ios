@@ -61,14 +61,19 @@ workflows:
 
           if [ ! -f package.json ]; then
             echo "ERROR: package.json not found in $(pwd)"
-            echo "Available files:"
             ls -la
             exit 1
           fi
 
           if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
-            echo "Found lockfile, running npm ci"
-            npm ci --no-audit --no-fund
+            echo "Found lockfile, trying npm ci"
+            if npm ci --no-audit --no-fund; then
+              echo "npm ci succeeded"
+            else
+              echo "npm ci failed because lockfile is out of sync"
+              echo "Falling back to npm install"
+              npm install --no-audit --no-fund
+            fi
           else
             echo "No lockfile, running npm install"
             npm install --no-audit --no-fund
