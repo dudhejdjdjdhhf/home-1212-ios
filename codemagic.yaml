@@ -34,6 +34,30 @@ workflows:
           cd "$CM_BUILD_DIR/$PROJECT_DIR"
           npx cap sync ios
 
+      - name: Diagnose Xcode project and SPM
+        script: |
+          set -euo pipefail
+
+          cd "$CM_BUILD_DIR/client"
+
+          echo "PWD: $PWD"
+          echo "Xcode version:"
+          xcodebuild -version
+
+          echo "Project files:"
+          find ios/App -maxdepth 3 -type f | sort
+
+          echo "Scheme list:"
+          xcodebuild -project ios/App/App.xcodeproj -list
+
+          echo "Resolve package dependencies:"
+          xcodebuild -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -resolvePackageDependencies \
+            -verbose
+
       - name: Build unsigned iOS app
         script: |
           set -euo pipefail
