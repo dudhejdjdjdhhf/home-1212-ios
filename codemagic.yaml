@@ -21,9 +21,18 @@ workflows:
           cd client/ios/App
           xcodebuild build -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath build_dir CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           
+          # 寻找真实的 App.app
+          APP_PATH=$(find build_dir -type d -name "App.app" | head -n 1)
+          echo "=== 找到的目标程序: $APP_PATH ==="
+          ls -ld "$APP_PATH"
+          
+          rm -rf Payload
           mkdir -p Payload
-          cp -R build_dir/Build/Products/Release-iphoneos/App.app Payload/
+          cp -R "$APP_PATH" Payload/
           zip -r -q 1212-native.ipa Payload
+          
+          echo "=== 最终压制出来的真实安装包 ==="
+          ls -lh 1212-native.ipa
           
           mkdir -p "$CM_EXPORT_DIR"
           cp 1212-native.ipa "$CM_EXPORT_DIR/1212-native.ipa"
