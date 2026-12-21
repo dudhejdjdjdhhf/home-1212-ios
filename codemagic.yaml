@@ -15,26 +15,45 @@ workflows:
       - name: Sync Capacitor
         script: |
           cd client
-          npx cap sync ios --inline || true
-      - name: Build unsigned IPA
+          npx cap sync ios --inline
+      - name: Build and Package IPA
         script: |
           cd client/ios/App
-          xcodebuild build -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath build_dir CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           
-          # 寻找真实的 App.app
-          APP_PATH=$(find build_dir -type d -name "App.app" | head -n 1)
-          echo "=== 找到的目标程序: $APP_PATH ==="
-          ls -ld "$APP_PATH"
+          # 1. 执行真实编译
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath build_output CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           
+          # 2. 打印并定位 .app
+          echo "=== 正在查找编译出的 .app 目录 ==="
+          find build_output -name "*.app" -type d
+          
+          TARGET_APP=$(find build_output -name "App.app" -type d | head -n 1)
+          
+          if [ -z "$TARGET_APP" ]; then
+            echo "错误：未找到编译出的 App.app！"
+            exit 1
+          fi
+          
+          echo "=== 成功定位到真程序：$TARGET_APP ==="
+          du -sh "$TARGET_APP"
+          
+          # 3. 标准打包
           rm -rf Payload
           mkdir -p Payload
-          cp -R "$APP_PATH" Payload/
+          cp -R "$TARGET_APP" Payload/
           zip -r -q 1212-native.ipa Payload
           
-          echo "=== 最终压制出来的真实安装包 ==="
-          ls -lh 1212-native.ipa
+          # 4. 严格体积检查（必须大于 1MB）
+          IPA_SIZE=$(stat -f%z 1212-native.ipa 2>/dev/null || stat -c%s 1212-native.ipa)
+          echo "=== 最终 IPA 体积：$IPA_SIZE 字节 ==="
+          
+          if [ "$IPA_SIZE" -lt 1000000 ]; then
+            echo "错误：生成的 IPA 小于 1MB（空壳），强行红灯中断！"
+            exit 1
+          fi
           
           mkdir -p "$CM_EXPORT_DIR"
           cp 1212-native.ipa "$CM_EXPORT_DIR/1212-native.ipa"
+          echo "=== 真·原生 IPA 打包成功！==="
     artifacts:
       - $CM_EXPORT_DIR/1212-native.ipa
