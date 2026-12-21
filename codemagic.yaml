@@ -1,37 +1,79 @@
 workflows:
   ios-build:
     name: Build 1212 iOS IPA
-    max_build_duration: 60
+    max_build_duration: 120
     instance_type: mac_mini_m2
+
     environment:
       xcode: latest
-      node: 20
+      node: 22
+      cocoapods: default
+
     vars:
+      PROJECT_DIR: "client"
       XCODE_PROJECT: "client/ios/App/App.xcodeproj"
       XCODE_SCHEME: "App"
+
     scripts:
-      - name: Install dependencies and build web
+      - name: Show repository and iOS project structure
         script: |
-          cd client
-          npm install
+          set -x
+          pwd
+          ls -la
+          ls -la "$PROJECT_DIR"
+          ls -la "$PROJECT_DIR/ios/App"
+          find "$PROJECT_DIR/ios" -maxdepth 3 \( -name "*.xcodeproj" -o -name "*.xcworkspace" -o -name "Podfile" -o -name "Package.swift" \) -print
+          cat "$PROJECT_DIR/capacitor.config.ts" 2>/dev/null || cat "$PROJECT_DIR/capacitor.config.json" || true
+
+      - name: Install dependencies
+        script: |
+          cd "$PROJECT_DIR"
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Build Vue web assets
+        script: |
+          cd "$PROJECT_DIR"
           npm run build
+          test -d dist
+          find dist -maxdepth 2 -type f | head -30
+
       - name: Sync Capacitor iOS
         script: |
-          cd client
-          npx cap sync ios --inline
+          cd "$PROJECT_DIR"
+          npx cap sync ios
+
+      - name: Verify Xcode project and scheme
+        script: |
+          test -d "$CM_BUILD_DIR/$XCODE_PROJECT"
+          cd "$PROJECT_DIR/ios/App"
+          xcode-project show-build-settings             --project "$CM_BUILD_DIR/$XCODE_PROJECT"             --scheme "$XCODE_SCHEME" || true
+
       - name: Build unsigned IPA
         script: |
           mkdir -p "$CM_BUILD_DIR/build/ios/ipa"
-          xcode-project build-ipa \
-            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
-            --scheme "$XCODE_SCHEME" \
-            --ipa-directory "$CM_BUILD_DIR/build/ios/ipa"
+
+          xcode-project build-ipa             --project "$CM_BUILD_DIR/$XCODE_PROJECT"             --scheme "$XCODE_SCHEME"             --ipa-directory "$CM_BUILD_DIR/build/ios/ipa"
+
       - name: Verify IPA size and contents
         script: |
           ls -lh "$CM_BUILD_DIR/build/ios/ipa"
+
           IPA_FILE=$(find "$CM_BUILD_DIR/build/ios/ipa" -name "*.ipa" | head -n 1)
           if [ -n "$IPA_FILE" ]; then
-            unzip -l "$IPA_FILE" | head -n 25
+            echo "Inspecting $IPA_FILE"
+            unzip -l "$IPA_FILE" | head -n 50
+            test -s "$IPA_FILE"
+          else
+            echo "No IPA found"
+            exit 1
           fi
+
     artifacts:
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - "$HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app"
+      - "$HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM"
