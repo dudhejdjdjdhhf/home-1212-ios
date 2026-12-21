@@ -19,15 +19,20 @@ workflows:
       - name: Build unsigned IPA
         script: |
           cd client/ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-          mkdir -p build/Payload
-          cp -r build/App.xcarchive/Products/Applications/App.app build/Payload/
-          cd build
+          # 1. 编译生成 .app
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" -derivedDataPath derived_data CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          
+          # 2. 找到生成的 App.app 路径并打包
+          APP_PATH=$(find derived_data -name "App.app" -type d | head -n 1)
+          echo "Found App at: $APP_PATH"
+          
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
           zip -r -q 1212-native.ipa Payload
           ls -lh 1212-native.ipa
-          pwd
-          mkdir -p /Users/builder/export
-          cp 1212-native.ipa /Users/builder/export/1212-native.ipa
+          
+          mkdir -p $CM_EXPORT_DIR
+          cp 1212-native.ipa $CM_EXPORT_DIR/1212-native.ipa
     artifacts:
-      - /Users/builder/export/*.ipa
-      - client/ios/App/build/*.ipa
+      - $CM_EXPORT_DIR/*.ipa
+      - 1212-native.ipa
